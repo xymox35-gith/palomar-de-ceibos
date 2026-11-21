@@ -1,7 +1,7 @@
 // The app's name and header links, in one place: the header, the footer and every page title read them.
 export const site = {
-  name: 'New Totalum app',
-  description: 'Built with Totalum',
+  name: 'Club Social Palomar',
+  description: 'Temporada de verano 2026-27 del Club Social Palomar, Ceibos: pase de pileta, pase familiar, colonia y aquagym con precio anticipado hasta el 31 de diciembre.',
   /** The logo image's URL (the user's file): the header, the footer and the browser icon show it. Empty: the name alone. */
   logo: '',
   /**
@@ -28,9 +28,12 @@ export const site = {
   /** The owner's and staff's addresses for admin pages: one counts only once its account verified the e-mail (`isAdmin`, `@/lib/admin`). */
   admins: [] as string[],
   /** Links everyone sees (landing sections, public pages). */
-  nav: [] as { href: string; label: string }[],
+  nav: [
+    { href: '/#planes', label: 'Planes' },
+    { href: '/#reserva', label: 'Reservar' },
+  ] as { href: string; label: string }[],
   /** Links only signed-in users see (dashboard, lists, admin). */
-  appNav: [{ href: '/account', label: 'Account' }] as { href: string; label: string }[],
+  appNav: [] as { href: string; label: string }[],
 };
 
 /** The header and footer appear once the app has something to put in them: links or accounts (a one-page "hello" has neither). */

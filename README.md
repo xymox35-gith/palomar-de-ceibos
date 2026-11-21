@@ -1,30 +1,28 @@
-# Totalum project
+# Club Social Palomar · Verano 2026-27
 
-A Next.js 16 app built with [Totalum](https://totalum.app). It runs on Cloudflare Workers; its data is a D1 (SQLite)
-database used through Drizzle ORM (`src/db/`), with better-auth for accounts (`src/lib/auth.ts`).
+Landing de una sola página para promocionar la temporada de verano (15 dic 2026 – 15 mar 2027) con precios anticipados hasta una fecha límite. Sin pagos ni cuentas; todo se guarda en el navegador (localStorage).
 
-## Run locally
+## Qué hace
+- Hero con contador de días hasta la fecha límite (solo si la promo está vigente).
+- 4 planes con precio de lista tachado y precio anticipado (si la promo está vigente; si no, solo lista).
+- Formulario de reserva: plan, integrantes (2–6, solo Pase familiar), nombre, email, "Soy socio/a". Resumen de precio en vivo y mensaje de éxito tras guardar.
 
-You need Node 22 and npm. On Linux, the local Workers runtime needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12).
+## Cambiar la fecha límite
+Edita `FECHA_LIMITE_PROMO` (formato `AAAA-MM-DD`, último día con precio anticipado) en `src/lib/club.ts`.
 
-1. Download the source code and its `.env` from Totalum (with the VCaaS API: `GET /api/v1/vcaas/projects/<id>/source-code`
-   and `GET …/github/env`, whose `envDev` is the file), and put the `.env` in the project folder.
-2. `npm ci`
-3. `npm run dev`, then open <http://localhost:3100> (`PORT=4000 npm run dev` for another port).
+## Datos (localStorage)
+- `palomar-verano:planes`: semilla de 4 planes; se carga solo si la clave no existe (una lista vacía no es primera visita). Para volver a la semilla, borra esa clave.
+- `palomar-verano:reservas`: reservas con `precioInformado` congelado, estado "Pendiente de contacto" y fecha.
 
-`npm run dev` first applies the migrations in `drizzle/` to the database it serves: with `TOTALUM_ENV=dev` and a
-`TOTALUM_PROJECT_KEY` (the `.env` above), your project's dev database on Totalum, the one the preview shows, so rows
-you create there appear in the preview too; otherwise (a project without a dev database, or no key) a local database
-in `.wrangler/`, which never reaches Totalum (to start it again empty, stop the server and delete `.wrangler/state`).
+## Reglas
+- Pase familiar: precio por grupo, nunca se multiplica por integrantes.
+- Email: se recorta y se compara en minúsculas; no se admite el mismo email dos veces en el mismo plan.
+- Los cupos se muestran, no se descuentan.
+- Si localStorage falla, se conserva lo escrito y no se altera ningún dato.
 
-The built-in integrations (e-mail, AI, files, …) call Totalum with `TOTALUM_PROJECT_KEY` from `.env` and are billed
-to your project as usual. Without a key the app still runs, and only those calls fail with `SDK_NOT_CONFIGURED`.
+## Probar la promo vencida
+Pon una fecha pasada en `FECHA_LIMITE_PROMO`: desaparece el aviso y solo se ven precios de lista; las reservas ya guardadas conservan su precio.
 
-## Commands
-
-- `npm run db:generate`: after you change `src/db/schema.ts`, writes the next migration to `drizzle/`. The next
-  `npm run dev` applies it (or run `npm run db:migrate`, or `npm run db:migrate -- --local` for the local database).
-- `npm run db:migrate`: applies the migrations to the project's database on Totalum, the one `TOTALUM_ENV` in `.env`
-  selects (`dev` or `live`).
-- `npm run build:preview`: the Cloudflare Workers build Totalum deploys. `npx wrangler dev` then serves that build on
-  <http://localhost:8787> in the Workers runtime, on the local database in `.wrangler/`.
+## Desarrollo
+`npm install` y `npm run dev`; abre http://localhost:3100.
+Las fotos son de stock (Unsplash) y los datos del pie (dirección, teléfono, correo) son de ejemplo: cámbialos por los reales.
