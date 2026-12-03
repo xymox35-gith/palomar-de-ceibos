@@ -82,7 +82,42 @@ export function cargarPlanes(): Plan[] {
   return Array.isArray(guardados) ? guardados : PLANES_SEMILLA;
 }
 
+/** Ocho interesados de ejemplo (ejemplo.com) repartidos entre los 4 planes; precio informado según la promo. */
+const [_p1, _p2, _p3, _p4] = PLANES_SEMILLA;
+const interesado = (n: number, plan: Plan, nombre: string, email: string, esSocio: boolean, dia: number, integrantes?: number): Reserva => ({
+  id: `semilla-${n}`,
+  plan: plan.id,
+  planNombre: plan.nombre,
+  ...(plan.familiar ? { integrantes } : {}),
+  nombre,
+  email,
+  esSocio,
+  precioInformado: plan.precioAnticipado,
+  estado: 'Pendiente de contacto',
+  fecha: new Date(Date.UTC(2026, 10, dia, 15, 0, 0)).toISOString(),
+});
+
+export const RESERVAS_SEMILLA: Reserva[] = [
+  interesado(1, _p1, 'Lucía Fernández', 'lucia.fernandez@ejemplo.com', true, 24),
+  interesado(2, _p1, 'Martín Pereira', 'martin.pereira@ejemplo.com', false, 25),
+  interesado(3, _p2, 'Familia Rodríguez', 'familia.rodriguez@ejemplo.com', true, 25, 4),
+  interesado(4, _p2, 'Andrea Silva', 'andrea.silva@ejemplo.com', false, 26, 3),
+  interesado(5, _p3, 'Gabriela Techera', 'gabriela.techera@ejemplo.com', true, 27),
+  interesado(6, _p3, 'Diego Acosta', 'diego.acosta@ejemplo.com', false, 28),
+  interesado(7, _p4, 'Marta Olivera', 'marta.olivera@ejemplo.com', false, 29),
+  interesado(8, _p4, 'Ricardo Methol', 'ricardo.methol@ejemplo.com', false, 30),
+];
+
+/** Carga las reservas; la semilla se guarda solo si la clave no existe (una lista vacía no es primera visita). */
 export function cargarReservas(): Reserva[] {
+  try {
+    if (window.localStorage.getItem(KEY_RESERVAS) === null) {
+      window.localStorage.setItem(KEY_RESERVAS, JSON.stringify(RESERVAS_SEMILLA));
+      return RESERVAS_SEMILLA;
+    }
+  } catch {
+    return RESERVAS_SEMILLA;
+  }
   const r = leer<Reserva[]>(KEY_RESERVAS);
   return Array.isArray(r) ? r : [];
 }
@@ -102,8 +137,7 @@ export function guardarReserva(d: DatosReserva, ahora: Date = new Date()): Resul
   const email = normalizarEmail(d.email);
   let previas: Reserva[];
   try {
-    const raw = window.localStorage.getItem(KEY_RESERVAS);
-    previas = raw === null ? [] : JSON.parse(raw);
+    previas = cargarReservas();
     if (!Array.isArray(previas)) return { ok: false, motivo: 'almacenamiento' };
   } catch {
     return { ok: false, motivo: 'almacenamiento' };

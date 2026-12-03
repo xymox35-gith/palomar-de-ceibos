@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import {
   cargarPlanes,
+  cargarReservas,
   FECHA_LIMITE_PROMO,
   formatoPrecio,
   guardarReserva,
@@ -46,6 +47,7 @@ export function Temporada() {
 
   useEffect(() => {
     setPlanes(cargarPlanes());
+    cargarReservas();
     setVigente(promoVigente());
   }, []);
 
